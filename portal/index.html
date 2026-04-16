@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YUKTHI - CODING CLUB INAUGURATION</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00f2fe;
+            --secondary-color: #4facfe;
+            --accent-color: #ffffff;
+            --bg-color: #020202;
+            --text-color: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #countdown-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            background: black;
+            transition: opacity 1s ease;
+            pointer-events: auto;
+        }
+
+        #countdown-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #main-reveal {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            will-change: transform, opacity, filter;
+        }
+
+        #main-reveal.active {
+            opacity: 1;
+        }
+
+        #main-reveal.active h1.glow-text {
+            animation: titleReveal 10s cubic-bezier(0.3, 0, 0.1, 1) forwards;
+        }
+
+        #main-reveal.active h3.glow-text {
+            animation: subtitleReveal 10s cubic-bezier(0.3, 0, 0.1, 1) 2s forwards;
+        }
+
+        #main-reveal.active .tagline {
+            animation: taglineReveal 10s cubic-bezier(0.3, 0, 0.1, 1) 4s forwards;
+        }
+
+        @keyframes titleReveal {
+            0% {
+                transform: scale(0.9) translateY(40px);
+                opacity: 0;
+                letter-spacing: -1rem;
+                filter: blur(20px) contrast(1.5);
+            }
+
+            20% {
+                opacity: 0.2;
+                filter: blur(15px);
+            }
+
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+                letter-spacing: 2rem;
+                filter: blur(0px) contrast(1);
+            }
+        }
+
+        @keyframes subtitleReveal {
+            0% {
+                transform: translateY(20px);
+                opacity: 0;
+                letter-spacing: 0rem;
+                filter: blur(10px);
+            }
+
+            30% {
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 0.8;
+                letter-spacing: 1.5rem;
+                filter: blur(0px);
+            }
+        }
+
+        @keyframes taglineReveal {
+            0% {
+                transform: translateY(20px);
+                opacity: 0;
+                letter-spacing: 0rem;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 0.6;
+                letter-spacing: 1.2rem;
+            }
+        }
+
+        .glow-text {
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5rem;
+            background: linear-gradient(to right, #ffffff, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 242, 254, 0.4);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+            animation: textShimmer 3s infinite alternate;
+            opacity: 0;
+            margin: 0;
+            line-height: 1;
+        }
+
+        h1.glow-text {
+            font-size: 15vw;
+            letter-spacing: 2rem;
+        }
+
+        h3.glow-text {
+            font-size: 5vw;
+            letter-spacing: 1.5rem;
+            margin-top: -1rem;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        @keyframes textShimmer {
+            from {
+                filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            }
+
+            to {
+                filter: drop-shadow(0 0 40px var(--primary-color));
+            }
+        }
+
+        .tagline {
+            font-size: 1.5vw;
+            margin-top: 3rem;
+            letter-spacing: 1.2rem;
+            text-transform: uppercase;
+            font-weight: 650;
+            color: rgb(240, 236, 236);
+            opacity: 0;
+        }
+
+        #reveal-video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 2s ease;
+            pointer-events: none;
+            background: black;
+            will-change: opacity;
+        }
+
+        #reveal-video-container.active {
+            opacity: 1;
+        }
+
+        #vid-reveal {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.6) contrast(1.2);
+        }
+
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        .flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes flashEffect {
+            0% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .launch-move {
+            animation: launchAnim 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes launchAnim {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="flash" class="flash"></div>
+
+    <!-- Premium Launcher (Ensures sound is Enabled) -->
+    <div id="launcher"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle at center, #0a0a1a 0%, #000 100%); transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);">
+        <div
+            style="padding: 60px; border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 30px; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); text-align: center; box-shadow: 0 0 100px rgba(0, 242, 254, 0.1); transform: scale(1); transition: transform 0.5s;">
+            <div style="margin-bottom: 40px;">
+                <h2
+                    style="color: var(--primary-color); font-size: 3.5rem; letter-spacing: 12px; font-weight: 900; text-transform: uppercase;">
+                    YUKTHI</h2>
+                <div
+                    style="width: 100px; height: 2px; background: var(--primary-color); margin: 20px auto; box-shadow: 0 0 10px var(--primary-color);">
+                </div>
+                <h4
+                    style="color: rgba(255,255,255,0.7); font-size: 1.2rem; letter-spacing: 4px; text-transform: uppercase;">
+                    System Intelligence Active</h4>
+            </div>
+            <button id="start-btn"
+                style="padding: 25px 80px; font-size: 1.5rem; background: transparent; border: 2px solid var(--primary-color); color: var(--primary-color); border-radius: 100px; cursor: pointer; text-transform: uppercase; letter-spacing: 5px; font-weight: 900; transition: all 0.4s; box-shadow: 0 0 30px rgba(0, 242, 254, 0.3); position: relative; overflow: hidden;">
+                Launch Ceremony
+            </button>
+            <p
+                style="color: rgba(255,255,255,0.4); margin-top: 30px; font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase;">
+                [ Click to Authenticate and Begin ]</p>
+        </div>
+    </div>
+
+    <div id="countdown-container">
+        <video id="vid-countdown" preload="auto" playsinline>
+            <source src="../countdown.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="main-reveal">
+        <h1 class="glow-text">YUKTHI</h1><br>
+        <h3 class="glow-text">CODING CLUB</h3>
+        <p class="tagline">The Era of Innovation</p>
+    </div>
+
+    <div id="reveal-video-container">
+        <video id="vid-reveal" muted playsinline>
+            <source src="../reveal_video.mp4" type="video/mp4">
+        </video>
+        <audio id="audio-reveal">
+            <source src="../WhatsApp Audio 2026-04-16 at 10.20.41 AM.mpeg" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        const countdownVid = document.getElementById('vid-countdown');
+        const revealVideoCont = document.getElementById('reveal-video-container');
+        const revealVid = revealVideoCont.querySelector('video');
+        const revealAudio = document.getElementById('audio-reveal');
+        const countdownContainer = document.getElementById('countdown-container');
+        const mainReveal = document.getElementById('main-reveal');
+        const launcher = document.getElementById('launcher');
+        const startBtn = document.getElementById('start-btn');
+        const flash = document.getElementById('flash');
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const REVEAL_TRIGGER_TIME = 61; // 1:01 in seconds
+        let isStarted = false;
+
+        // Visual hover effect for the button
+        startBtn.onmouseover = () => {
+            startBtn.style.background = 'var(--primary-color)';
+            startBtn.style.color = 'black';
+        };
+        startBtn.onmouseout = () => {
+            startBtn.style.background = 'transparent';
+            startBtn.style.color = 'var(--primary-color)';
+        };
+
+        // The ONLY way to guarantee sound is ENABLED on modern browsers
+        startBtn.onclick = () => {
+            launcher.style.opacity = '0';
+            launcher.style.transform = 'scale(1.1)';
+            setTimeout(() => launcher.style.display = 'none', 1000);
+
+            isStarted = true;
+            countdownVid.muted = false; // ENABLE AUDIO
+            countdownVid.play().catch(e => console.error("Video play failed:", e));
+        };
+
+        countdownVid.ontimeupdate = () => {
+            if (countdownVid.currentTime >= REVEAL_TRIGGER_TIME) {
+                doReveal();
+            }
+        };
+
+        countdownVid.onended = () => {
+            doReveal();
+        };
+
+        function doReveal() {
+            if (countdownContainer.style.display === 'none') return;
+
+            // Trigger Flash
+            flash.style.animation = 'flashEffect 0.5s forwards';
+
+            setTimeout(() => {
+                countdownContainer.classList.add('hidden');
+                mainReveal.classList.add('active');
+                revealVideoCont.classList.add('active');
+                revealVid.play();
+                revealAudio.play();
+                initSparks();
+                initBg();
+
+                // Remove from flow after transition
+                setTimeout(() => {
+                    countdownContainer.style.display = 'none';
+                }, 1000);
+            }, 250);
+        }
+
+        // Smoothly fade out the video background when the video ends
+        revealVid.onended = () => {
+            revealVideoCont.style.opacity = '0';
+        };
+
+        // Particle System
+        function initBg() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    s: Math.random() * 2,
+                    v: Math.random() * 0.5
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "rgba(0, 242, 254, 0.5)";
+                particles.forEach(p => {
+                    p.y -= p.v;
+                    if (p.y < 0) p.y = canvas.height;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function initSparks() {
+            for (let i = 0; i < 50; i++) {
+                createSpark();
+            }
+        }
+
+        function createSpark() {
+            const s = document.createElement('div');
+            s.className = 'spark';
+            const size = Math.random() * 5 + 2;
+            s.style.width = size + 'px';
+            s.style.height = size + 'px';
+            s.style.left = '50%';
+            s.style.top = '50%';
+            s.style.background = `hsl(${Math.random() * 60 + 180}, 100%, 70%)`;
+            s.style.boxShadow = `0 0 10px white`;
+            document.body.appendChild(s);
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 20 + 10;
+            let x = 0;
+            let y = 0;
+            let opacity = 1;
+
+            const move = () => {
+                x += Math.cos(angle) * velocity;
+                y += Math.sin(angle) * velocity;
+                opacity -= 0.02;
+                s.style.transform = `translate(${x}px, ${y}px)`;
+                s.style.opacity = opacity;
+                if (opacity > 0) requestAnimationFrame(move);
+                else s.remove();
+            };
+            move();
+        }
+
+        // Attempt to play video immediately on load (Hands-free Mode)
+        window.addEventListener('load', () => {
+            // Try to start automatically
+            countdownVid.muted = false;
+            countdownVid.play().then(() => {
+                // If successful, hide the launcher immediately
+                launcher.style.display = 'none';
+                isStarted = true;
+                console.log("Auto-play successful!");
+            }).catch(error => {
+                // If blocked by browser, the launcher remains visible for a manual click
+                console.log("Auto-play blocked by browser policy. Waiting for user interaction.");
+            });
+        });
+    </script>
+</body>
+
+</html>
